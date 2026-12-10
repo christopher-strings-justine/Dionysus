@@ -91,25 +91,13 @@ if [[ "${NON_INTERACTIVE}" -eq 0 ]]; then
   if [[ -z "${MEDIA_DIR}" ]]; then
     MEDIA_DIR="$(prompt_with_default "Media mount disk path" "./media")"
   fi
-  if [[ -z "${PORT}" ]]; then
-    PORT="$(prompt_with_default "Jellyfin host port" "8096")"
-  fi
-  if [[ -z "${TZ_VAL}" ]]; then
-    TZ_VAL="$(prompt_with_default "Timezone (TZ)" "${DEFAULT_TZ}")"
-  fi
-  if [[ -z "${PUID}" ]]; then
-    PUID="$(prompt_with_default "PUID" "${DEFAULT_PUID}")"
-  fi
-  if [[ -z "${PGID}" ]]; then
-    PGID="$(prompt_with_default "PGID" "${DEFAULT_PGID}")"
-  fi
-else
-  MEDIA_DIR="${MEDIA_DIR:-./media}"
-  PORT="${PORT:-8096}"
-  TZ_VAL="${TZ_VAL:-${DEFAULT_TZ}}"
-  PUID="${PUID:-${DEFAULT_PUID}}"
-  PGID="${PGID:-${DEFAULT_PGID}}"
 fi
+
+MEDIA_DIR="${MEDIA_DIR:-./media}"
+PORT="${PORT:-8096}"
+TZ_VAL="${TZ_VAL:-${DEFAULT_TZ}}"
+PUID="${PUID:-${DEFAULT_PUID}}"
+PGID="${PGID:-${DEFAULT_PGID}}"
 
 MEDIA_DIR="$(normalize_path "${MEDIA_DIR}")"
 validate_port "${PORT}"
@@ -133,5 +121,6 @@ write_dionysus_env \
 echo "Wrote ${SCRIPT_DIR}/.env"
 
 if [[ "${SKIP_UP}" -eq 0 ]]; then
-  docker compose -f "${SCRIPT_DIR}/docker-compose.yml" up -d
+  ensure_docker_running
+  "${DOCKER_COMPOSE_CMD[@]}" -f "${SCRIPT_DIR}/docker-compose.yml" up -d
 fi

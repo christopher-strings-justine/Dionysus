@@ -93,13 +93,10 @@ if [[ "${NON_INTERACTIVE}" -eq 0 ]]; then
   if [[ -z "${MEDIA_DIR}" ]]; then
     MEDIA_DIR="$(prompt_with_default "Media mount disk path" "./media")"
   fi
-  if [[ -z "${PORT}" ]]; then
-    PORT="$(prompt_with_default "Jellyfin host port" "8096")"
-  fi
-else
-  MEDIA_DIR="${MEDIA_DIR:-./media}"
-  PORT="${PORT:-8096}"
 fi
+
+MEDIA_DIR="${MEDIA_DIR:-./media}"
+PORT="${PORT:-8096}"
 
 MEDIA_DIR="$(normalize_path "${MEDIA_DIR}")"
 validate_port "${PORT}"

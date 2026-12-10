@@ -133,11 +133,54 @@ prompt_with_default() {
   local prompt_label="$1"
   local default_val="$2"
   local input_val=""
-  read -r -p "${prompt_label} [${default_val}]: " input_val
+  read -r -p "${prompt_label} [default: ${default_val}]: " input_val
   if [[ -z "${input_val}" ]]; then
     printf '%s' "${default_val}"
   else
     printf '%s' "${input_val}"
+  fi
+}
+
+DOCKER_COMPOSE_CMD=(docker compose)
+
+ensure_docker_running() {
+  if ! command -v docker >/dev/null 2>&1; then
+    echo "Docker not found. Attempting to install Docker & Docker Compose..."
+    if command -v apt-get >/dev/null 2>&1; then
+      sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 || sudo apt-get install -y docker.io docker-compose-plugin
+    elif command -v pacman >/dev/null 2>&1; then
+      sudo pacman -Sy --noconfirm docker docker-compose
+    elif command -v dnf >/dev/null 2>&1; then
+      sudo dnf install -y docker docker-compose-plugin
+    elif command -v zypper >/dev/null 2>&1; then
+      sudo zypper install -y docker docker-compose
+    else
+      die "Unsupported package manager. Please install Docker and Docker Compose manually."
+    fi
+  fi
+
+  if ! docker info >/dev/null 2>&1; then
+    if [[ ! -S /var/run/docker.sock ]]; then
+      echo "Docker daemon is not running. Starting docker service..."
+      if command -v systemctl >/dev/null 2>&1; then
+        sudo systemctl enable --now docker
+      elif command -v service >/dev/null 2>&1; then
+        sudo service docker start
+      fi
+      for _ in 1 2 3 4 5; do
+        [[ -S /var/run/docker.sock ]] && break
+        sleep 1
+      done
+    fi
+  fi
+
+  if docker info >/dev/null 2>&1; then
+    DOCKER_COMPOSE_CMD=(docker compose)
+  elif sudo docker info >/dev/null 2>&1; then
+    DOCKER_COMPOSE_CMD=(sudo docker compose)
+    echo "Note: Using 'sudo docker compose' (run 'sudo usermod -aG docker \$USER' for rootless access)."
+  else
+    die "Docker daemon is not reachable at /var/run/docker.sock."
   fi
 }
 

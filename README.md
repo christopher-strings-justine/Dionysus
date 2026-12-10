@@ -3,8 +3,8 @@
 ## What This Repo Is
 
 `Dionysus` is a self-hosted **Jellyfin** media server packaged with two installation modes:
-1. **Standalone mode (`./install.sh`)**: Runs Jellyfin completely independently on its own isolated `dionysus_net` Docker bridge network and asks you for every setting individually.
-2. **Parent integration mode (`./install-parent.sh`)**: Invoked automatically by [`my-home-server`](https://github.com/christopher-strings-justine/my-home-server) (or manually) to wire Jellyfin minimally onto the shared `homelab_net` network and emit a `.manifest` for the control-center dashboard.
+1. **Standalone mode (`./install.sh`)**: Runs Jellyfin independently on an isolated `dionysus_net` Docker bridge network (automatically installing Docker/Compose and starting the daemon if needed).
+2. **Parent integration mode (`./install-parent.sh`)**: Invoked by [`my-home-server`](https://github.com/christopher-strings-justine/my-home-server) to attach Jellyfin to the shared `homelab_net` network and register its mount path & settings redirect in Homepage.
 
 Works on Linux from **`bash`, `zsh`, or `fish`** (`#!/usr/bin/env bash`).
 
@@ -23,41 +23,23 @@ cd Dionysus
 Or non-interactively:
 
 ```sh
-./install.sh --non-interactive --media-dir "/mnt/media" --port 8096 --tz "UTC" --puid 1000 --pgid 1000
+./install.sh --non-interactive --media-dir "/mnt/media"
 ```
 
 ### Option B: With `my-home-server` (Parent Control Center)
 
-Clone `my-home-server` and run `./install.sh` there — it will automatically clone `Dionysus` and run `./install-parent.sh`. To run parent integration manually:
-
-```sh
-./install-parent.sh --media-dir "/mnt/media" --port 8096 --bind-ip 127.0.0.1
-docker compose -f docker-compose.yml -f compose.parent.yml up -d
-```
+Run `./install.sh` inside `my-home-server` — it clones `Dionysus` and calls `./install-parent.sh` automatically.
 
 ---
 
 ## What to Enter at Each Prompt
 
-### Standalone Installer (`./install.sh`)
+Ports (`8096`), `TZ`, `PUID`, and `PGID` are detected/defaulted automatically (override anytime with `--port`, `--tz`, `--puid`, `--pgid`).
 
 | Prompt | Default | What to Enter |
 |---|---|---|
-| `Media mount disk path` | `./media` | Path to your mounted media drive/folder (e.g. `/mnt/drives/movies`). Mounted read-only into `/media`. |
-| `Directory '...' does not exist. Create it?` | `Y` | `Y` to create a new local folder, or `n` if you mistyped an existing disk mount path. |
-| `Jellyfin host port` | `8096` | Press `Enter` for `8096`, or enter another free port. |
-| `Timezone (TZ)` | System TZ | Press `Enter` to keep detected timezone, or enter an IANA zone (e.g. `Asia/Kolkata`). |
-| `PUID` | Current UID | Press `Enter` to match your user's file permissions. |
-| `PGID` | Current GID | Press `Enter` to match your group's file permissions. |
-
-### Parent Installer (`./install-parent.sh`)
-
-When called by `my-home-server`, `TZ`, `PUID`, and `PGID` are inherited automatically, so it asks only for:
-
-| Prompt | Default | What to Enter |
-|---|---|---|
-| `Media mount disk path` | `./media` | Path to your mounted media drive (also monitored on Homepage's storage health widget). |
-| `Jellyfin host port` | `8096` | Press `Enter` for `8096` (or pick a free port). |
+| `Media mount disk path [default: ./media]` | `./media` | Enter your mounted Movies/TV drive path (e.g. `/mnt/mydrive`), or press `Enter` for `./media`. |
+| `Directory '...' does not exist. Create it? [Y/n]` | `Y` | Press `Enter` (`Y`) to create it, or `n` if you mistyped an existing mount path. |
 
 ---
 
