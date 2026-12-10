@@ -1,0 +1,18 @@
+# ==============================================================================
+# Dionysus (Jellyfin) Advanced Configuration
+# ==============================================================================
+# Auto-copied to `advanced.conf` on first run (git-ignored).
+# Uncomment any option below to override installer defaults.
+# ==============================================================================
+
+# Host port and bind IP (0.0.0.0 allows both localhost and home Wi-Fi access).
+# PORT="8096"
+# BIND_IP="0.0.0.0"
+
+# Default media mount directory (prompted interactively if left commented).
+# MEDIA_DIR="./media"
+
+# Container timezone and UID/GID ownership (defaults to host TZ & current user).
+# TZ_VAL="UTC"
+# PUID="1000"
+# PGID="1000"

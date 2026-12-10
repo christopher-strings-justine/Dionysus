@@ -5,3 +5,5 @@ media/
 *.log
 .manifest
 *.manifest
+
+advanced.conf

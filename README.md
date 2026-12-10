@@ -50,3 +50,9 @@ docker compose logs -f jellyfin
 docker compose down
 ./tests/test_install.sh
 ```
+
+---
+
+## Advanced Configuration (`advanced.conf`)
+
+On first run, `advanced.conf.example` is copied to `advanced.conf` (git-ignored). Uncomment settings in `advanced.conf` to override `PORT` (`8096`), `BIND_IP`, `TZ_VAL`, `PUID`, `PGID`, or `MEDIA_DIR`, then re-run `./install.sh` or `./install-parent.sh`. See [advanced.conf.example](./advanced.conf.example) for details.
