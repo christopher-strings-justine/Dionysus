@@ -108,25 +108,45 @@ ensure_dir_exists() {
   local dir_path="$1"
   local non_interactive="$2"
 
-  if [[ -d "${dir_path}" ]]; then
-    return 0
-  fi
-
-  if [[ "${non_interactive}" -eq 1 ]]; then
-    mkdir -p -- "${dir_path}"
-    return 0
-  fi
-
-  local reply=""
-  read -r -p "Directory '${dir_path}' does not exist. Create it? [Y/n]: " reply
-  case "${reply}" in
-    ""|[Yy]|[Yy][Ee][Ss])
+  if [[ ! -d "${dir_path}" ]]; then
+    if [[ "${non_interactive}" -eq 1 ]]; then
       mkdir -p -- "${dir_path}"
-      ;;
-    *)
-      die "Required directory '${dir_path}' was not created."
-      ;;
-  esac
+    else
+      local reply=""
+      read -r -p "Directory '${dir_path}' does not exist. Create it? [Y/n]: " reply
+      case "${reply}" in
+        ""|[Yy]|[Yy][Ee][Ss])
+          mkdir -p -- "${dir_path}"
+          ;;
+        *)
+          die "Required directory '${dir_path}' was not created."
+          ;;
+      esac
+    fi
+  fi
+
+  [[ -r "${dir_path}" ]] || die "Mount path '${dir_path}' is not readable."
+
+  if [[ "${non_interactive}" -eq 0 ]] && command -v findmnt >/dev/null 2>&1; then
+    local fs_target
+    fs_target="$(findmnt -T "${dir_path}" -no TARGET 2>/dev/null || true)"
+    if [[ ( "${dir_path}" == /mnt/* || "${dir_path}" == /media/* ) && "${fs_target}" == "/" ]]; then
+      local cont=""
+      read -r -p "Warning: '${dir_path}' is on '/' (external drive may not be mounted). Continue anyway? [Y/n]: " cont
+      case "${cont}" in
+        ""|[Yy]|[Yy][Ee][Ss]) ;;
+        *) die "Aborted: mount '${dir_path}' first and re-run." ;;
+      esac
+    fi
+  fi
+
+  if command -v df >/dev/null 2>&1; then
+    local disk_info
+    disk_info="$(df -hP "${dir_path}" 2>/dev/null | awk 'NR==2 {print $2 " total, " $4 " free on " $6}' || true)"
+    if [[ -n "${disk_info}" ]]; then
+      echo "Mount reachable: ${dir_path} (${disk_info})"
+    fi
+  fi
 }
 
 prompt_with_default() {
