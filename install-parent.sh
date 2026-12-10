@@ -154,3 +154,4 @@ EOF
 write_manifest "${OUT_MANIFEST}"
 
 echo "Wrote ${SCRIPT_DIR}/.env and ${OUT_MANIFEST}"
+echo "Note: In Jellyfin -> Add Media Library, select folder '/media' (mapped from '${MEDIA_DIR}')."

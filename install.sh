@@ -132,4 +132,5 @@ if [[ "${SKIP_UP}" -eq 0 ]]; then
   ensure_docker_running
   "${DOCKER_COMPOSE_CMD[@]}" -f "${SCRIPT_DIR}/docker-compose.yml" up -d
   echo "Dionysus (Jellyfin) is running: http://localhost:${PORT}/web/#/dashboard"
+  echo "Note: In Jellyfin -> Add Media Library, select folder '/media' (mapped from '${MEDIA_DIR}')."
 fi

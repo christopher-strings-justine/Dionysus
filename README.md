@@ -38,7 +38,7 @@ Ports (`8096`), `TZ`, `PUID`, and `PGID` are detected/defaulted automatically (o
 
 | Prompt | Default | What to Enter |
 |---|---|---|
-| `Media mount disk path [default: ./media]` | `./media` | Enter your mounted Movies/TV drive path (e.g. `/mnt/mydrive`), or press `Enter` for `./media`. |
+| `Media mount disk path [default: ./media]` | `./media` | Enter your mounted Movies/TV drive path (e.g. `/mnt/mydrive`). Inside Jellyfin **Add Media Library**, select **`/media`**. |
 | `Directory '...' does not exist. Create it? [Y/n]` | `Y` | Press `Enter` (`Y`) to create it, or `n` if you mistyped an existing mount path. |
 
 ---
